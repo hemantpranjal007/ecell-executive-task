@@ -1,583 +1,409 @@
-import { useState, useEffect } from "react";
-import "./App.css";
-import ecellLogo from "./assets/ecell-logo.webp";
+import { useState, useEffect, useCallback } from "react";
 import {
   signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
   getAdditionalUserInfo,
 } from "firebase/auth";
-import { auth, googleProvider } from "./firebase"; 
+import { auth, googleProvider } from "./firebase";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import LandingPage from "./components/LandingPage";
+import AuthPage from "./components/AuthPage";
+import DashboardPage from "./components/DashboardPage";
+import {
+  clearActiveSession,
+  getActiveSession,
+  hashPassword,
+  loadUsersRegistry,
+  saveUserToRegistry,
+  setActiveSession,
+  updateActiveUserTrack,
+} from "./utils/authStorage";
 
-function App() {
-  const [page, setPage] = useState(
-  window.location.hash.replace("#", "") || "home"
-);
+const VALID_PAGES = new Set(["home", "login", "signup", "dashboard"]);
 
-useEffect(() => {
-  window.location.hash = page;
-}, [page]);
-useEffect(() => {
-  const handleRedirectResult = async () => {
-    try {
-      const result = await getRedirectResult(auth);
+function resolvePageFromHash() {
+  const raw = window.location.hash.replace("#", "").trim().toLowerCase();
+  return VALID_PAGES.has(raw) ? raw : "home";
+}
 
-      console.log("REDIRECT RESULT:", result);
+function formatGoogleError(error) {
+  const code = error?.code || "";
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+    return "Google sign-in window was closed before completing.";
+  }
+  if (code === "auth/unauthorized-domain") {
+    return "This domain is not authorized in Firebase Console yet.";
+  }
+  if (code === "auth/network-request-failed") {
+    return "Network error while contacting Google. Check your connection.";
+  }
+  return "Google sign-in could not be completed. Please try again.";
+}
 
-      const googleAuthMode = localStorage.getItem("googleAuthMode");
-
-      if (!googleAuthMode) return;
-
-      const user = result?.user || auth.currentUser;
-
-      if (!user) {
-        console.log("No Firebase user found after redirect.");
-        return;
-      }
-
-      localStorage.removeItem("googleAuthMode");
-
-      const additionalInfo = result
-        ? getAdditionalUserInfo(result)
-        : null;
-
-      const isNewUser =
-        additionalInfo?.isNewUser ??
-        user.metadata.creationTime === user.metadata.lastSignInTime;
-
-      if (googleAuthMode === "login" && isNewUser) {
-        await auth.signOut();
-        setMessage("No account found. Please sign up first.");
-        setPage("login");
-        return;
-      }
-
-      localStorage.setItem(
-        "ecellUser",
-        JSON.stringify({
-          name: user.displayName,
-          email: user.email,
-          password: "",
-        })
-      );
-
-      localStorage.setItem("ecellLoggedIn", "true");
-
-      setIsLoggedIn(true);
-
-      setMessage(
-        googleAuthMode === "signup"
-          ? "Account created successfully!"
-          : "Google sign-in successful!"
-      );
-
-      setPage("dashboard");
-
-      setTimeout(() => {
-        setMessage("");
-      }, 700);
-    } catch (error) {
-      console.error("Google redirect error:", error);
-      setMessage("Google sign-in failed.");
-    }
-  };
-
-  handleRedirectResult();
-}, []);
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    localStorage.getItem("ecellLoggedIn") === "true"
-  );
-
-  const [isSignup, setIsSignup] = useState(false);
-
+export default function App() {
+  const [user, setUser] = useState(() => getActiveSession());
+  const [page, setPage] = useState(() => resolvePageFromHash());
   const [form, setForm] = useState({
     name: "",
     email: "",
     password: "",
+    track: "Technical & Product",
   });
+  const [feedback, setFeedback] = useState({ type: "", text: "" });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [message, setMessage] = useState("");
+  const isLoggedIn = Boolean(user);
+  const activePage = page === "dashboard" && !isLoggedIn ? "login" : page;
 
-  // -------------------------
-  // Authentication
-  // -------------------------
-const handleGoogleLogin = async () => {
-  try {
-    // MOBILE → use redirect
-    if (window.innerWidth <= 768) {
-      localStorage.setItem(
-        "googleAuthMode",
-        isSignup ? "signup" : "login"
-      );
+  const navigate = useCallback((nextPage) => {
+    const safePage = VALID_PAGES.has(nextPage) ? nextPage : "home";
+    setFeedback({ type: "", text: "" });
+    setPage(safePage);
+    if (window.location.hash !== `#${safePage}`) {
+      window.location.hash = safePage;
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
-      await signInWithRedirect(auth, googleProvider);
+  // Two-way browser hash synchronization (supports Back / Forward buttons)
+  useEffect(() => {
+    const onHashChange = () => {
+      const target = resolvePageFromHash();
+      setPage(target);
+      setFeedback({ type: "", text: "" });
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  // Keep URL hash aligned when unauthenticated #dashboard resolves to #login
+  useEffect(() => {
+    if (window.location.hash !== `#${activePage}`) {
+      window.location.hash = activePage;
+    }
+  }, [activePage]);
+
+  // Handle mobile Firebase OAuth redirect callback
+  useEffect(() => {
+    let active = true;
+
+    const processRedirect = async () => {
+      const googleAuthMode = localStorage.getItem("googleAuthMode");
+      if (!googleAuthMode) return;
+
+      setIsSubmitting(true);
+      try {
+        const result = await getRedirectResult(auth);
+        if (!active) return;
+
+        const firebaseUser = result?.user || auth.currentUser;
+        if (!firebaseUser) {
+          setIsSubmitting(false);
+          return;
+        }
+
+        localStorage.removeItem("googleAuthMode");
+
+        const additionalInfo = result ? getAdditionalUserInfo(result) : null;
+        const registry = loadUsersRegistry();
+        const emailKey = (firebaseUser.email || "").toLowerCase();
+        const existsLocally = Boolean(registry[emailKey]);
+        const isNewFirebaseUser =
+          additionalInfo?.isNewUser ??
+          firebaseUser.metadata.creationTime === firebaseUser.metadata.lastSignInTime;
+
+        if (googleAuthMode === "login" && isNewFirebaseUser && !existsLocally) {
+          await auth.signOut();
+          setFeedback({
+            type: "error",
+            text: "No E-Cell member account found for that Google email. Create an account first.",
+          });
+          navigate("signup");
+          setIsSubmitting(false);
+          return;
+        }
+
+        const storedProfile = saveUserToRegistry({
+          name: firebaseUser.displayName || "E-Cell Member",
+          email: firebaseUser.email,
+          provider: "google",
+          photoURL: firebaseUser.photoURL || "",
+        });
+        const sessionUser = setActiveSession(storedProfile);
+        setUser(sessionUser);
+
+        setFeedback({
+          type: "success",
+          text:
+            googleAuthMode === "signup"
+              ? "Member account created via Google!"
+              : "Authenticated with Google!",
+        });
+        setTimeout(() => {
+          navigate("dashboard");
+          setIsSubmitting(false);
+        }, 450);
+      } catch (error) {
+        console.error("Google redirect error:", error);
+        if (active) {
+          setFeedback({ type: "error", text: formatGoogleError(error) });
+          setIsSubmitting(false);
+        }
+      }
+    };
+
+    processRedirect();
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
+
+  const handleGoogleLogin = async () => {
+    const isSignupMode = activePage === "signup";
+    setFeedback({ type: "", text: "" });
+    setIsSubmitting(true);
+
+    try {
+      if (window.innerWidth <= 768) {
+        localStorage.setItem("googleAuthMode", isSignupMode ? "signup" : "login");
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+
+      const result = await signInWithPopup(auth, googleProvider);
+      const firebaseUser = result.user;
+      const additionalInfo = getAdditionalUserInfo(result);
+      const registry = loadUsersRegistry();
+      const emailKey = (firebaseUser.email || "").toLowerCase();
+      const existsLocally = Boolean(registry[emailKey]);
+
+      if (!isSignupMode && additionalInfo?.isNewUser && !existsLocally) {
+        await auth.signOut();
+        setFeedback({
+          type: "error",
+          text: "No account found for this Google profile. Switch to Create Account first.",
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
+      const storedProfile = saveUserToRegistry({
+        name: firebaseUser.displayName || "E-Cell Member",
+        email: firebaseUser.email,
+        provider: "google",
+        photoURL: firebaseUser.photoURL || "",
+        track: form.track,
+      });
+      const sessionUser = setActiveSession(storedProfile);
+      setUser(sessionUser);
+
+      setFeedback({
+        type: "success",
+        text: isSignupMode
+          ? "Member account created! Redirecting to portal..."
+          : "Google authentication verified! Opening portal...",
+      });
+
+      setTimeout(() => {
+        setIsSubmitting(false);
+        navigate("dashboard");
+      }, 500);
+    } catch (error) {
+      console.error("Google sign-in error:", error);
+      setFeedback({ type: "error", text: formatGoogleError(error) });
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const isSignupMode = activePage === "signup";
+    const trimmedName = form.name.trim();
+    const trimmedEmail = form.email.trim().toLowerCase();
+    const rawPassword = form.password;
+
+    if (isSignupMode && trimmedName.length < 2) {
+      setFeedback({ type: "error", text: "Please enter your full name." });
       return;
     }
 
-    // DESKTOP → use popup
-    const result = await signInWithPopup(auth, googleProvider);
-    const user = result.user;
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setFeedback({ type: "error", text: "Please enter a valid email address." });
+      return;
+    }
 
-    const additionalInfo = getAdditionalUserInfo(result);
-    const isNewUser = additionalInfo?.isNewUser;
+    if (!rawPassword || (isSignupMode && rawPassword.length < 6)) {
+      setFeedback({
+        type: "error",
+        text: isSignupMode
+          ? "Password must be at least 6 characters long."
+          : "Please enter your password.",
+      });
+      return;
+    }
 
-    // LOGIN MODE
-    if (!isSignup && isNewUser) {
+    setIsSubmitting(true);
+    setFeedback({ type: "", text: "" });
+
+    try {
+      const registry = loadUsersRegistry();
+      const hashed = await hashPassword(rawPassword);
+
+      if (isSignupMode) {
+        if (registry[trimmedEmail]) {
+          setFeedback({
+            type: "error",
+            text: "An account with this email already exists. Sign in instead.",
+          });
+          setIsSubmitting(false);
+          return;
+        }
+
+        const profile = saveUserToRegistry({
+          name: trimmedName,
+          email: trimmedEmail,
+          passwordHash: hashed,
+          provider: "credentials",
+          track: form.track,
+        });
+        const sessionUser = setActiveSession(profile);
+        setUser(sessionUser);
+
+        setFeedback({
+          type: "success",
+          text: "Account created! Launching your E-Cell Member Portal...",
+        });
+
+        setTimeout(() => {
+          setIsSubmitting(false);
+          navigate("dashboard");
+        }, 500);
+        return;
+      }
+
+      // Sign-in mode
+      const existing = registry[trimmedEmail];
+      if (!existing) {
+        setFeedback({
+          type: "error",
+          text: "No member account found for this email. Create an account first.",
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (existing.provider === "google" && !existing.passwordHash && !existing.legacyPassword) {
+        setFeedback({
+          type: "error",
+          text: "This email is linked to Google Sign-In. Use 'Continue with Google' above.",
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
+      const matchesHash = existing.passwordHash && existing.passwordHash === hashed;
+      const matchesLegacy =
+        !existing.passwordHash &&
+        existing.legacyPassword &&
+        existing.legacyPassword === rawPassword;
+
+      if (!matchesHash && !matchesLegacy) {
+        setFeedback({
+          type: "error",
+          text: "Incorrect email or password. Please verify your credentials.",
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Upgrade legacy plaintext password to SHA-256 hash transparently
+      const upgraded = saveUserToRegistry({
+        ...existing,
+        passwordHash: hashed,
+      });
+      const sessionUser = setActiveSession(upgraded);
+      setUser(sessionUser);
+
+      setFeedback({
+        type: "success",
+        text: "Credentials verified! Opening Member Portal...",
+      });
+
+      setTimeout(() => {
+        setIsSubmitting(false);
+        navigate("dashboard");
+      }, 450);
+    } catch (err) {
+      console.error("Credential auth error:", err);
+      setFeedback({
+        type: "error",
+        text: "Authentication failed unexpectedly. Please try again.",
+      });
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
       await auth.signOut();
-      setMessage("No account found. Please sign up first.");
-      return;
+    } catch {
+      // Ignore Firebase sign-out warning if local credential session only
     }
-
-    // SAVE USER
-    localStorage.setItem(
-      "ecellUser",
-      JSON.stringify({
-        name: user.displayName,
-        email: user.email,
-        password: "",
-      })
-    );
-
-    localStorage.setItem("ecellLoggedIn", "true");
-
-    setIsLoggedIn(true);
-
-    setMessage(
-      isSignup
-        ? "Account created successfully!"
-        : "Google sign-in successful!"
-    );
-
-    setTimeout(() => {
-      setPage("dashboard");
-      setMessage("");
-    }, 700);
-  } catch (error) {
-    console.error("Google sign-in error:", error);
-    setMessage("Google sign-in was cancelled or failed.");
-  }
-};
-const handleSubmit = (e) => {
-  e.preventDefault();
-  
-  // SIGNUP
-  if (isSignup) {
-    if (!form.name) {
-      setMessage("Please enter your name.");
-      return;
-    }
-
-    // Save account details
-    localStorage.setItem(
-      "ecellUser",
-      JSON.stringify({
-        name: form.name,
-        email: form.email,
-        password: form.password,
-      })
-    );
-
-    localStorage.setItem("ecellLoggedIn", "true");
-
-    setIsLoggedIn(true);
-
-    setMessage("Account created successfully!");
-
-    setTimeout(() => {
-      setPage("dashboard");
-      setMessage("");
-    }, 700);
-
-    return;
-  }
-
-  // LOGIN
-  const savedUser = localStorage.getItem("ecellUser");
-
-  if (!savedUser) {
-    setMessage("No account found. Please sign up first.");
-    return;
-  }
-
-  const user = JSON.parse(savedUser);
-
-  if (form.email !== user.email || form.password !== user.password) {
-    setMessage("Invalid email or password.");
-    return;
-  }
-
-  localStorage.setItem("ecellLoggedIn", "true");
-
-  setIsLoggedIn(true);
-
-  setMessage("Login successful!");
-
-  setTimeout(() => {
-    setPage("dashboard");
-    setMessage("");
-  }, 700);
-};
-
-  const handleLogout = () => {
-    localStorage.removeItem("ecellLoggedIn");
-
-
-    setIsLoggedIn(false);
-    setPage("home");
+    clearActiveSession();
+    setUser(null);
     setForm({
       name: "",
       email: "",
       password: "",
+      track: "Technical & Product",
     });
+    navigate("home");
   };
- 
-  // -------------------------
-  // Login / Signup
-  // -------------------------
-  if (page === "login") {
+
+  const handleUpdateTrack = (newTrack) => {
+    const updated = updateActiveUserTrack(newTrack);
+    if (updated) setUser(updated);
+  };
+
+  if (activePage === "login" || activePage === "signup") {
     return (
       <AuthPage
-        isSignup={false}
+        isSignup={activePage === "signup"}
         form={form}
         setForm={setForm}
-        message={message}
-        handleSubmit={handleSubmit}
-        handleGoogleLogin={handleGoogleLogin}
-        switchMode={() => {
-  setIsSignup(true);
-  setPage("signup");
-  setMessage("");
-}}
-        goHome={() => setPage("home")}
-      />
-    );
-  }
- 
-  if (page === "signup") {
-    return (
-      <AuthPage
-        isSignup={true}
-        form={form}
-        setForm={setForm}
-        message={message}
-        handleSubmit={handleSubmit}
-        handleGoogleLogin={handleGoogleLogin}
-       switchMode={() => {
-  setIsSignup(false);
-  setPage("login");
-  setMessage("");
-}}
-        goHome={() => setPage("home")}
+        feedback={feedback}
+        isSubmitting={isSubmitting}
+        onSubmit={handleSubmit}
+        onGoogleLogin={handleGoogleLogin}
+        onSwitchMode={(targetMode) => navigate(targetMode)}
+        onGoHome={() => navigate("home")}
       />
     );
   }
 
-  // -------------------------
-  // Dashboard
-  // -------------------------
-  if (page === "dashboard") {
-    if (!isLoggedIn) {
-      setPage("login");
-      return null;
-    }
-
-   const savedUser = localStorage.getItem("ecellUser");
-const user = savedUser ? JSON.parse(savedUser).name : "Member";
-
-    return (
-      <div className="app">
-        <header className="navbar">
-         <div className="brand" onClick={() => setPage("dashboard")}>
-  <img src={ecellLogo} alt="E-Cell Logo" />
-</div>
-
-          <button className="nav-login" onClick={handleLogout}>
-            Logout
-          </button>
-        </header>
-
-        <main className="dashboard">
-          <div className="dashboard-card">
-            <div className="success-icon">✓</div>
-
-            <span className="eyebrow">
-              AUTHENTICATION SUCCESSFUL
-            </span>
-
-            <h1>
-              Welcome, <span>{user}</span>
-            </h1>
-
-            <p>
-              You have successfully authenticated with E-Cell.
-            </p>
-
-            <div className="dashboard-box">
-              <div>
-                <strong>Dashboard</strong>
-                <p>Your authentication flow is complete.</p>
-              </div>
-            </div>
-
-            <button
-              className="primary-btn"
-              onClick={() => setPage("home")}
-            >
-              Back to Home →
-            </button>
-          </div>
-        </main>
-
-        <Footer />
-      </div>
-    );
-  }
-
-  // -------------------------
-  // Landing Page
-  // -------------------------
   return (
-    <div className="app">
-      <header className="navbar">
-      <div className="brand" onClick={() => setPage("home")}>
-  <img src={ecellLogo} alt="E-Cell Logo" />
-  <span>E-Cell</span>
-</div>
+    <div className="flex min-h-screen flex-col bg-[#060609] text-zinc-100">
+      <Navbar
+        page={activePage}
+        isLoggedIn={isLoggedIn}
+        user={user}
+        onNavigate={navigate}
+        onLogout={handleLogout}
+      />
 
-        <div className="nav-actions">
-          {isLoggedIn ? (
-            <button
-              className="nav-login"
-              onClick={() => setPage("dashboard")}
-            >
-              Dashboard
-            </button>
-          ) : (
-            <>
-              <button
-                className="nav-link"
-                onClick={() => {
-                  setIsSignup(false);
-                  setPage("login");
-                }}
-              >
-                Login
-              </button>
+      {activePage === "dashboard" && isLoggedIn ? (
+        <DashboardPage
+          user={user}
+          onUpdateTrack={handleUpdateTrack}
+          onNavigate={navigate}
+        />
+      ) : (
+        <LandingPage isLoggedIn={isLoggedIn} onNavigate={navigate} />
+      )}
 
-              <button
-                className="nav-signup"
-                onClick={() => {
-                  setIsSignup(true);
-                  setPage("signup");
-                }}
-              >
-                Sign Up
-              </button>
-            </>
-          )}
-        </div>
-      </header>
-
-      <main className="hero">
-        <div className="hero-glow"></div>
-
-        <div className="hero-content">
-          <div className="eyebrow">
-            ENTREPRENEURSHIP • INNOVATION • LEADERSHIP
-          </div>
-
-          <h1>
-            Build.
-            <span> Innovate.</span>
-            <br />
-            Lead.
-          </h1>
-
-          <p>
-            Empowering students to transform ideas into impactful
-            ventures through innovation, collaboration and
-            entrepreneurship.
-          </p>
-
-          <div className="hero-buttons">
-            <button
-              className="primary-btn"
-              onClick={() => {
-                if (isLoggedIn) {
-                  setPage("dashboard");
-                } else {
-                  setIsSignup(true);
-                  setPage("signup");
-                }
-              }}
-            >
-              Get Started →
-            </button>
-
-            <button
-              className="secondary-btn"
-              onClick={() => {
-                if (isLoggedIn) {
-                  setPage("dashboard");
-                } else {
-                  setIsSignup(false);
-                  setPage("login");
-                }
-              }}
-            >
-              {isLoggedIn ? "Open Dashboard" : "Login"}
-            </button>
-          </div>
-        </div>
-      </main>
-
-      <Footer />
+      <Footer onNavigate={navigate} />
     </div>
   );
 }
-// -------------------------
-// Authentication Component
-// -------------------------
-function AuthPage({
-  isSignup,
-  form,
-  setForm,
-  message,
-  handleSubmit,
-  handleGoogleLogin,
-  switchMode,
-  goHome,
-}) {
-  return (
-    <div className="auth-page">
-      <div className="auth-glow"></div>
-
-      <div className="auth-container">
-        <button className="back-btn" onClick={goHome}>
-          ← Back
-        </button>
-
-        <div className="auth-card">
-          <div className="auth-brand">E-Cell</div>
-
-          <span className="eyebrow">
-            {isSignup ? "CREATE YOUR ACCOUNT" : "WELCOME BACK"}
-          </span>
-
-          <h1>
-            {isSignup ? "Join E-Cell." : "Welcome back."}
-          </h1>
-
-          <p className="auth-description">
-            {isSignup
-              ? "Create your account and become part of the innovation ecosystem."
-              : "Login to continue to your E-Cell dashboard."}
-          </p>
-
-          <form onSubmit={handleSubmit}>
-            {isSignup && (
-              <div className="input-group">
-                <label>Full Name</label>
-                <input
-                  type="text"
-                  placeholder="Enter your name"
-                  value={form.name}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      name: e.target.value,
-                    })
-                  }
-                />
-              </div>
-            )}
-
-            <div className="input-group">
-              <label>Email</label>
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={form.email}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    email: e.target.value,
-                  })
-                }
-              />
-            </div>
-
-            <div className="input-group">
-              <label>Password</label>
-              <input
-                type="password"
-                placeholder="Enter your password"
-                value={form.password}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    password: e.target.value,
-                  })
-                }
-              />
-            </div>
-
-            {message && (
-              <div className="form-message">
-                {message}
-              </div>
-            )}
-
-            <button className="auth-btn" type="submit">
-  {isSignup ? "Create Account" : "Login"}
-</button>
-
-<div className="auth-divider">
-  <span>OR</span>
-</div>
-
-<button
-  type="button"
-  className="google-btn"
-  onClick={handleGoogleLogin}
->
-  <span className="google-icon">G</span>
-  Continue with Google
-</button>
-
-</form>
-          <div className="switch-auth">
-            {isSignup
-              ? "Already have an account?"
-              : "Don't have an account?"}
-
-            <button onClick={switchMode}>
-              {isSignup ? " Login" : " Sign Up"}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// -------------------------
-// Footer
-// -------------------------
-function Footer() {
-  return (
-    <footer className="footer">
-      <div>
-        © 2026 E-Cell. All rights reserved.
-      </div>
-
-      <div className="footer-links">
-        <a href="#instagram">Instagram</a>
-        <a href="#linkedin">LinkedIn</a>
-        <a href="mailto:ecell@example.com">Email</a>
-      </div>
-    </footer>
-  );
-}
-
-export default App;
