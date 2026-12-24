@@ -8,7 +8,7 @@ export default function Footer({ onNavigate }) {
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Brand Column */}
-          <div className="md:col-span-6">
+          <div className="md:col-span-5">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/12 bg-white/[0.04] p-1.5">
                 <img
@@ -22,20 +22,21 @@ export default function Footer({ onNavigate }) {
                   E-CELL SMVIT
                 </div>
                 <div className="font-mono-code text-[10px] tracking-[0.16em] text-zinc-500 uppercase">
-                  Sir M. Visvesvaraya Institute of Technology
+                  SMVIT · Bengaluru
                 </div>
               </div>
             </div>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400">
-              Catalyzing student entrepreneurship in Bengaluru through technical
-              incubation, founder mentorship, and zero-to-one product sprints.
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
+              The Entrepreneurship Cell of Sir M. Visvesvaraya Institute of
+              Technology, Bengaluru — fostering an entrepreneurial mindset and
+              startup culture on campus since 2021.
             </p>
           </div>
 
-          {/* Portal Links */}
+          {/* Navigation */}
           <div className="md:col-span-3">
             <h3 className="font-mono-code text-[11px] font-semibold tracking-[0.18em] text-zinc-500 uppercase">
-              Portal
+              Navigation
             </h3>
             <ul className="mt-3.5 space-y-2.5 text-sm text-zinc-400">
               <li>
@@ -44,7 +45,7 @@ export default function Footer({ onNavigate }) {
                   onClick={() => onNavigate("home")}
                   className="transition hover:text-white"
                 >
-                  Home & Initiatives
+                  Home
                 </button>
               </li>
               <li>
@@ -53,7 +54,7 @@ export default function Footer({ onNavigate }) {
                   onClick={() => onNavigate("login")}
                   className="transition hover:text-white"
                 >
-                  Member Sign In
+                  Login
                 </button>
               </li>
               <li>
@@ -62,44 +63,68 @@ export default function Footer({ onNavigate }) {
                   onClick={() => onNavigate("signup")}
                   className="transition hover:text-white"
                 >
-                  Cohort Registration
+                  Sign Up
                 </button>
+              </li>
+              <li>
+                <a
+                  href="https://www.ecellsmvit.in"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition hover:text-purple-300"
+                >
+                  Official Website ↗
+                </a>
               </li>
             </ul>
           </div>
 
-          {/* Connect */}
-          <div className="md:col-span-3">
+          {/* Official Contact & Socials */}
+          <div className="md:col-span-4">
             <h3 className="font-mono-code text-[11px] font-semibold tracking-[0.18em] text-zinc-500 uppercase">
-              Connect
+              Official Channels
             </h3>
             <ul className="mt-3.5 space-y-2.5 text-sm text-zinc-400">
               <li>
                 <a
-                  href="https://github.com/hemantpranjal007/ecell-executive-task"
-                  target="_blank"
-                  rel="noreferrer"
+                  href="mailto:ecellsmvit@gmail.com"
                   className="transition hover:text-purple-300"
                 >
-                  GitHub Repository ↗
+                  ecellsmvit@gmail.com
                 </a>
               </li>
               <li>
                 <a
-                  href="https://www.linkedin.com"
+                  href="mailto:connect.ecellsmvit@gmail.com"
+                  className="transition hover:text-purple-300"
+                >
+                  connect.ecellsmvit@gmail.com
+                </a>
+              </li>
+              <li className="flex flex-wrap items-center gap-4 pt-1 text-xs font-medium">
+                <a
+                  href="https://www.instagram.com/ecellsmvit"
                   target="_blank"
                   rel="noreferrer"
                   className="transition hover:text-purple-300"
                 >
-                  LinkedIn Network ↗
+                  Instagram ↗
                 </a>
-              </li>
-              <li>
                 <a
-                  href="mailto:ecell@sirmvit.edu"
+                  href="https://www.linkedin.com/company/e-cell-sirmvit"
+                  target="_blank"
+                  rel="noreferrer"
                   className="transition hover:text-purple-300"
                 >
-                  ecell@sirmvit.edu
+                  LinkedIn ↗
+                </a>
+                <a
+                  href="https://twitter.com/ecellsmvit"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition hover:text-purple-300"
+                >
+                  X (Twitter) ↗
                 </a>
               </li>
             </ul>
@@ -107,9 +132,9 @@ export default function Footer({ onNavigate }) {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/[0.06] pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center">
-          <p>© {CURRENT_YEAR} E-Cell SMVIT Bengaluru. All rights reserved.</p>
+          <p>© {CURRENT_YEAR} E-Cell SMVIT. All rights reserved.</p>
           <p className="font-mono-code text-[11px] text-zinc-500">
-            AUTHENTICATION &amp; MEMBER PORTAL • V2.0
+            SMVIT ENTREPRENEURSHIP CELL • BENGALURU
           </p>
         </div>
       </div>

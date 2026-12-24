@@ -8,7 +8,7 @@ export default function Navbar({
   onNavigate,
   onLogout,
 }) {
-  const initials = (user?.name || "Member")
+  const initials = (user?.name || user?.email || "M")
     .split(" ")
     .filter(Boolean)
     .slice(0, 2)
@@ -38,7 +38,7 @@ export default function Navbar({
           <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] p-1.5 transition duration-200 group-hover:border-purple-400/40 group-hover:bg-purple-500/10">
             <img
               src={ecellLogo}
-              alt="E-Cell SMVIT Emblem"
+              alt="E-Cell SMVIT Logo"
               className="h-full w-full object-contain"
             />
           </div>
@@ -47,7 +47,7 @@ export default function Navbar({
               E-CELL <span className="text-purple-400">SMVIT</span>
             </span>
             <span className="font-mono-code text-[10px] tracking-[0.18em] text-zinc-500 uppercase">
-              Bengaluru • Venture Cell
+              SMVIT · Bengaluru
             </span>
           </div>
         </button>
@@ -56,24 +56,24 @@ export default function Navbar({
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           <button
             type="button"
-            onClick={() => scrollToSection("pillars")}
+            onClick={() => scrollToSection("about")}
             className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-400 transition hover:bg-white/[0.04] hover:text-white"
           >
-            Pillars
+            About
           </button>
           <button
             type="button"
-            onClick={() => scrollToSection("programs")}
+            onClick={() => scrollToSection("domains")}
             className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-400 transition hover:bg-white/[0.04] hover:text-white"
           >
-            Initiatives
+            Domains
           </button>
           <button
             type="button"
-            onClick={() => scrollToSection("ecosystem")}
+            onClick={() => scrollToSection("ventures")}
             className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-400 transition hover:bg-white/[0.04] hover:text-white"
           >
-            Ecosystem
+            Backed Startups
           </button>
         </nav>
 
@@ -90,7 +90,7 @@ export default function Navbar({
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-purple-500/30 font-mono-code text-[10px] font-bold text-white">
                     {initials}
                   </span>
-                  <span>Member Portal</span>
+                  <span>Dashboard</span>
                   <ArrowRightIcon className="h-3.5 w-3.5" />
                 </button>
               )}
@@ -100,7 +100,7 @@ export default function Navbar({
                   onClick={() => onNavigate("home")}
                   className="hidden rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/25 hover:text-white sm:inline-flex"
                 >
-                  Overview
+                  Home
                 </button>
               )}
               <button
@@ -108,7 +108,7 @@ export default function Navbar({
                 onClick={onLogout}
                 className="rounded-full border border-white/12 px-4 py-2 text-xs font-medium text-zinc-300 transition hover:border-red-400/40 hover:bg-red-500/10 hover:text-red-200 sm:text-sm"
               >
-                Sign Out
+                Logout
               </button>
             </>
           ) : (
@@ -118,14 +118,14 @@ export default function Navbar({
                 onClick={() => onNavigate("login")}
                 className="rounded-full px-3.5 py-2 text-sm font-medium text-zinc-300 transition hover:text-white"
               >
-                Sign In
+                Login
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate("signup")}
                 className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-950 shadow-[0_0_24px_rgba(255,255,255,0.14)] transition hover:-translate-y-0.5 hover:bg-zinc-100"
               >
-                <span>Join Portal</span>
+                <span>Sign Up</span>
                 <ArrowRightIcon className="h-3.5 w-3.5" />
               </button>
             </>

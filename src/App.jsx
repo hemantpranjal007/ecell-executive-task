@@ -12,13 +12,14 @@ import LandingPage from "./components/LandingPage";
 import AuthPage from "./components/AuthPage";
 import DashboardPage from "./components/DashboardPage";
 import {
+  ECELL_DOMAINS,
   clearActiveSession,
   getActiveSession,
   hashPassword,
   loadUsersRegistry,
   saveUserToRegistry,
   setActiveSession,
-  updateActiveUserTrack,
+  updateActiveUserDomain,
 } from "./utils/authStorage";
 
 const VALID_PAGES = new Set(["home", "login", "signup", "dashboard"]);
@@ -49,7 +50,7 @@ export default function App() {
     name: "",
     email: "",
     password: "",
-    track: "Technical & Product",
+    domain: ECELL_DOMAINS[0],
   });
   const [feedback, setFeedback] = useState({ type: "", text: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,7 +68,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  // Two-way browser hash synchronization (supports Back / Forward buttons)
   useEffect(() => {
     const onHashChange = () => {
       const target = resolvePageFromHash();
@@ -78,14 +78,12 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  // Keep URL hash aligned when unauthenticated #dashboard resolves to #login
   useEffect(() => {
     if (window.location.hash !== `#${activePage}`) {
       window.location.hash = activePage;
     }
   }, [activePage]);
 
-  // Handle mobile Firebase OAuth redirect callback
   useEffect(() => {
     let active = true;
 
@@ -118,7 +116,7 @@ export default function App() {
           await auth.signOut();
           setFeedback({
             type: "error",
-            text: "No E-Cell member account found for that Google email. Create an account first.",
+            text: "No account found for that Google email. Please sign up first.",
           });
           navigate("signup");
           setIsSubmitting(false);
@@ -126,7 +124,7 @@ export default function App() {
         }
 
         const storedProfile = saveUserToRegistry({
-          name: firebaseUser.displayName || "E-Cell Member",
+          name: firebaseUser.displayName || "",
           email: firebaseUser.email,
           provider: "google",
           photoURL: firebaseUser.photoURL || "",
@@ -138,8 +136,8 @@ export default function App() {
           type: "success",
           text:
             googleAuthMode === "signup"
-              ? "Member account created via Google!"
-              : "Authenticated with Google!",
+              ? "Account created successfully!"
+              : "Google sign-in successful!",
         });
         setTimeout(() => {
           navigate("dashboard");
@@ -183,18 +181,18 @@ export default function App() {
         await auth.signOut();
         setFeedback({
           type: "error",
-          text: "No account found for this Google profile. Switch to Create Account first.",
+          text: "No account found for this Google profile. Switch to Sign Up first.",
         });
         setIsSubmitting(false);
         return;
       }
 
       const storedProfile = saveUserToRegistry({
-        name: firebaseUser.displayName || "E-Cell Member",
+        name: firebaseUser.displayName || "",
         email: firebaseUser.email,
         provider: "google",
         photoURL: firebaseUser.photoURL || "",
-        track: form.track,
+        domain: form.domain,
       });
       const sessionUser = setActiveSession(storedProfile);
       setUser(sessionUser);
@@ -202,8 +200,8 @@ export default function App() {
       setFeedback({
         type: "success",
         text: isSignupMode
-          ? "Member account created! Redirecting to portal..."
-          : "Google authentication verified! Opening portal...",
+          ? "Account created! Redirecting to dashboard..."
+          : "Google sign-in successful! Opening dashboard...",
       });
 
       setTimeout(() => {
@@ -255,7 +253,7 @@ export default function App() {
         if (registry[trimmedEmail]) {
           setFeedback({
             type: "error",
-            text: "An account with this email already exists. Sign in instead.",
+            text: "An account with this email already exists. Login instead.",
           });
           setIsSubmitting(false);
           return;
@@ -266,14 +264,14 @@ export default function App() {
           email: trimmedEmail,
           passwordHash: hashed,
           provider: "credentials",
-          track: form.track,
+          domain: form.domain,
         });
         const sessionUser = setActiveSession(profile);
         setUser(sessionUser);
 
         setFeedback({
           type: "success",
-          text: "Account created! Launching your E-Cell Member Portal...",
+          text: "Account created successfully! Opening dashboard...",
         });
 
         setTimeout(() => {
@@ -283,12 +281,11 @@ export default function App() {
         return;
       }
 
-      // Sign-in mode
       const existing = registry[trimmedEmail];
       if (!existing) {
         setFeedback({
           type: "error",
-          text: "No member account found for this email. Create an account first.",
+          text: "No account found for this email. Please sign up first.",
         });
         setIsSubmitting(false);
         return;
@@ -297,7 +294,7 @@ export default function App() {
       if (existing.provider === "google" && !existing.passwordHash && !existing.legacyPassword) {
         setFeedback({
           type: "error",
-          text: "This email is linked to Google Sign-In. Use 'Continue with Google' above.",
+          text: "This email uses Google Sign-In. Click 'Continue with Google' above.",
         });
         setIsSubmitting(false);
         return;
@@ -312,13 +309,12 @@ export default function App() {
       if (!matchesHash && !matchesLegacy) {
         setFeedback({
           type: "error",
-          text: "Incorrect email or password. Please verify your credentials.",
+          text: "Invalid email or password.",
         });
         setIsSubmitting(false);
         return;
       }
 
-      // Upgrade legacy plaintext password to SHA-256 hash transparently
       const upgraded = saveUserToRegistry({
         ...existing,
         passwordHash: hashed,
@@ -328,7 +324,7 @@ export default function App() {
 
       setFeedback({
         type: "success",
-        text: "Credentials verified! Opening Member Portal...",
+        text: "Login successful! Opening dashboard...",
       });
 
       setTimeout(() => {
@@ -357,13 +353,13 @@ export default function App() {
       name: "",
       email: "",
       password: "",
-      track: "Technical & Product",
+      domain: ECELL_DOMAINS[0],
     });
     navigate("home");
   };
 
-  const handleUpdateTrack = (newTrack) => {
-    const updated = updateActiveUserTrack(newTrack);
+  const handleUpdateDomain = (newDomain) => {
+    const updated = updateActiveUserDomain(newDomain);
     if (updated) setUser(updated);
   };
 
@@ -396,7 +392,7 @@ export default function App() {
       {activePage === "dashboard" && isLoggedIn ? (
         <DashboardPage
           user={user}
-          onUpdateTrack={handleUpdateTrack}
+          onUpdateDomain={handleUpdateDomain}
           onNavigate={navigate}
         />
       ) : (

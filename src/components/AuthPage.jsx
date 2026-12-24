@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ecellLogo from "../assets/ecell-logo.webp";
+import { ECELL_DOMAINS } from "../utils/authStorage";
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -8,13 +9,6 @@ import {
   ShieldCheckIcon,
   SpinnerIcon,
 } from "./Icons";
-
-const TRACK_OPTIONS = [
-  "Technical & Product",
-  "Venture Strategy",
-  "Design & Media",
-  "Operations & Growth",
-];
 
 function evaluatePasswordStrength(password) {
   if (!password) return { score: 0, label: "" };
@@ -54,7 +48,6 @@ export default function AuthPage({
         <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-purple-600/18 blur-3xl" />
         <div className="pointer-events-none absolute right-0 bottom-0 h-72 w-72 rounded-full bg-fuchsia-600/10 blur-3xl" />
 
-        {/* Brand Header */}
         <div className="relative z-10">
           <button
             type="button"
@@ -73,38 +66,38 @@ export default function AuthPage({
                 E-CELL <span className="text-purple-400">SMVIT</span>
               </div>
               <div className="font-mono-code text-[10px] tracking-[0.18em] text-zinc-500 uppercase">
-                Bengaluru • Member Portal
+                SMVIT · Bengaluru
               </div>
             </div>
           </button>
 
           <div className="mt-14">
             <span className="font-mono-code text-xs font-semibold tracking-[0.2em] text-purple-400 uppercase">
-              Founder Infrastructure
+              Think • Create • Lead
             </span>
             <h2 className="mt-3 font-display text-3xl leading-tight font-extrabold tracking-tight text-white xl:text-4xl">
-              Where campus builders ship real ventures.
+              Where aspiration meets opportunity.
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-zinc-400">
-              Sign in to access your digital member pass, register for upcoming
-              build sprints, and submit venture proposals directly to the executive
-              board.
+              The Entrepreneurship Cell of Sir M. Visvesvaraya Institute of
+              Technology — empowering student changemakers and fostering a
+              campus-wide startup culture since 2021.
             </p>
           </div>
 
           <ul className="mt-10 space-y-4">
             {[
               {
-                title: "Verified Digital Member Pass",
-                desc: "Instant cohort identity across technical and venture verticals.",
+                title: "National Representation",
+                desc: "Represented SMVIT at NEC by IIT Madras & IIT Bombay (16th place at IIT Bombay).",
               },
               {
-                title: "One-Click Sprint & Pitch Tank RSVPs",
-                desc: "Reserve slots for hackathons, Demo Days, and mentor clinics.",
+                title: "Five Functional Wings",
+                desc: "Tech, Corporate Relations, Operations, Events & Marketing, and Design & Media.",
               },
               {
-                title: "Direct Venture Idea Evaluation",
-                desc: "Submit problem statements for incubation & technical review.",
+                title: "Campus Startup Launchpad",
+                desc: "Organizing startup expos, ideathons, workshops, and founder networking sessions.",
               },
             ].map((item) => (
               <li
@@ -125,17 +118,15 @@ export default function AuthPage({
           </ul>
         </div>
 
-        {/* Security Note */}
         <div className="relative z-10 flex items-center gap-2.5 border-t border-white/[0.07] pt-6 text-xs text-zinc-500">
           <ShieldCheckIcon className="h-4 w-4 shrink-0 text-purple-400" />
-          <span>Firebase OAuth 2.0 &amp; SHA-256 hashed local credential vault</span>
+          <span>Firebase Google OAuth &amp; browser-stored email authentication</span>
         </div>
       </aside>
 
       {/* ================= RIGHT AUTH CARD ================= */}
       <main className="relative z-10 flex items-center justify-center px-5 py-10 sm:px-8 lg:col-span-7">
         <div className="w-full max-w-[460px]">
-          {/* Back link */}
           <button
             type="button"
             onClick={onGoHome}
@@ -171,7 +162,7 @@ export default function AuthPage({
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                Sign In
+                Login
               </button>
               <button
                 type="button"
@@ -182,22 +173,22 @@ export default function AuthPage({
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                Create Account
+                Sign Up
               </button>
             </div>
 
             {/* Heading */}
             <div>
               <span className="font-mono-code text-[11px] font-semibold tracking-[0.2em] text-purple-400 uppercase">
-                {isSignup ? "Cohort Onboarding" : "Member Access"}
+                {isSignup ? "Create Your Account" : "Welcome Back"}
               </span>
               <h1 className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-white">
                 {isSignup ? "Join E-Cell SMVIT." : "Welcome back."}
               </h1>
               <p className="mt-1.5 text-sm text-zinc-400">
                 {isSignup
-                  ? "Create your portal identity to unlock sprints and venture tools."
-                  : "Authenticate to continue to your E-Cell member dashboard."}
+                  ? "Create an account to access the E-Cell SMVIT member dashboard."
+                  : "Sign in to continue to your E-Cell SMVIT dashboard."}
               </p>
             </div>
 
@@ -213,9 +204,7 @@ export default function AuthPage({
               ) : (
                 <GoogleIcon className="h-4 w-4" />
               )}
-              <span>
-                {isSignup ? "Sign up with Google" : "Continue with Google"}
-              </span>
+              <span>Continue with Google</span>
             </button>
 
             <div className="my-5 flex items-center gap-3">
@@ -241,7 +230,7 @@ export default function AuthPage({
                       id="auth-name"
                       type="text"
                       autoComplete="name"
-                      placeholder="e.g. Aarav Sharma"
+                      placeholder="Enter your full name"
                       value={form.name}
                       onChange={(e) =>
                         setForm({ ...form, name: e.target.value })
@@ -252,22 +241,22 @@ export default function AuthPage({
 
                   <div>
                     <label
-                      htmlFor="auth-track"
+                      htmlFor="auth-domain"
                       className="mb-1.5 block text-xs font-medium text-zinc-300"
                     >
-                      Primary Wing / Interest
+                      Preferred Domain
                     </label>
                     <select
-                      id="auth-track"
-                      value={form.track}
+                      id="auth-domain"
+                      value={form.domain}
                       onChange={(e) =>
-                        setForm({ ...form, track: e.target.value })
+                        setForm({ ...form, domain: e.target.value })
                       }
                       className="w-full rounded-xl border border-white/12 bg-[#08080e] px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-purple-500 focus:ring-3 focus:ring-purple-500/15"
                     >
-                      {TRACK_OPTIONS.map((track) => (
-                        <option key={track} value={track} className="bg-[#0d0d15]">
-                          {track}
+                      {ECELL_DOMAINS.map((domain) => (
+                        <option key={domain} value={domain} className="bg-[#0d0d15]">
+                          {domain}
                         </option>
                       ))}
                     </select>
@@ -286,7 +275,7 @@ export default function AuthPage({
                   id="auth-email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@sirmvit.edu"
+                  placeholder="Enter your email address"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   className="w-full rounded-xl border border-white/12 bg-[#08080e] px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition focus:border-purple-500 focus:ring-3 focus:ring-purple-500/15"
@@ -324,7 +313,6 @@ export default function AuthPage({
                   </button>
                 </div>
 
-                {/* Live Password Strength Meter on Signup */}
                 {isSignup && form.password.length > 0 && (
                   <div className="mt-2">
                     <div className="flex gap-1.5">
@@ -350,7 +338,6 @@ export default function AuthPage({
                 )}
               </div>
 
-              {/* Semantic Status Alert */}
               {feedback?.text && (
                 <div
                   role="alert"
@@ -370,19 +357,18 @@ export default function AuthPage({
                 className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 px-4 py-3 text-sm font-bold text-white shadow-[0_10px_28px_-6px_rgba(168,85,247,0.45)] transition hover:-translate-y-0.5 hover:from-purple-500 hover:to-fuchsia-500 disabled:pointer-events-none disabled:opacity-60"
               >
                 {isSubmitting && <SpinnerIcon className="h-4 w-4" />}
-                <span>{isSignup ? "Create Member Account" : "Sign In to Portal"}</span>
+                <span>{isSignup ? "Create Account" : "Login"}</span>
               </button>
             </form>
 
-            {/* Footer Switch */}
             <p className="mt-6 text-center text-xs text-zinc-400">
-              {isSignup ? "Already registered with E-Cell?" : "New to E-Cell SMVIT?"}{" "}
+              {isSignup ? "Already have an account?" : "Don't have an account?"}{" "}
               <button
                 type="button"
                 onClick={() => onSwitchMode(isSignup ? "login" : "signup")}
                 className="font-semibold text-purple-300 transition hover:text-purple-200 hover:underline"
               >
-                {isSignup ? "Sign in instead" : "Create an account"}
+                {isSignup ? "Login" : "Sign Up"}
               </button>
             </p>
           </div>

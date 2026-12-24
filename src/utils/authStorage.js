@@ -2,6 +2,18 @@ const ACTIVE_USER_KEY = "ecellUser";
 const LOGGED_IN_KEY = "ecellLoggedIn";
 const REGISTRY_KEY = "ecellUsersRegistry";
 
+export const ECELL_DOMAINS = [
+  "Tech",
+  "Corporate Relations",
+  "Operations",
+  "Events & Marketing",
+  "Design & Media",
+];
+
+function normalizeDomain(domain) {
+  return ECELL_DOMAINS.includes(domain) ? domain : ECELL_DOMAINS[0];
+}
+
 function safeParse(json, fallback) {
   if (!json) return fallback;
   try {
@@ -20,33 +32,21 @@ export async function hashPassword(password) {
     .join("");
 }
 
-export function generateMemberId(email = "") {
-  const normalized = email.trim().toLowerCase() || "member";
-  let hash = 0;
-  for (let i = 0; i < normalized.length; i += 1) {
-    hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
-  }
-  const code = String((hash % 9000) + 1000);
-  return `EC-26-${code}`;
-}
-
 export function loadUsersRegistry() {
   const registry = safeParse(localStorage.getItem(REGISTRY_KEY), {});
 
-  // Transparently migrate legacy single-user entry if present
   const legacy = safeParse(localStorage.getItem(ACTIVE_USER_KEY), null);
   if (legacy?.email) {
     const emailKey = legacy.email.trim().toLowerCase();
     if (!registry[emailKey]) {
       registry[emailKey] = {
-        name: legacy.name || "Member",
+        name: legacy.name || "",
         email: emailKey,
         passwordHash: legacy.passwordHash || null,
         legacyPassword: legacy.password || "",
         provider: legacy.provider || (legacy.password ? "credentials" : "google"),
-        track: legacy.track || "Technical & Product",
+        domain: normalizeDomain(legacy.domain || legacy.track),
         photoURL: legacy.photoURL || "",
-        memberId: legacy.memberId || generateMemberId(emailKey),
         joinedAt: legacy.joinedAt || new Date().toISOString(),
       };
       localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry));
@@ -65,14 +65,14 @@ export function saveUserToRegistry(profile) {
     ...existing,
     ...profile,
     email: emailKey,
-    memberId: profile.memberId || existing.memberId || generateMemberId(emailKey),
-    track: profile.track || existing.track || "Technical & Product",
+    domain: normalizeDomain(profile.domain ?? existing.domain),
     joinedAt: existing.joinedAt || profile.joinedAt || new Date().toISOString(),
   };
 
-  // Never persist raw plaintext passwords in new records
   delete merged.password;
   delete merged.legacyPassword;
+  delete merged.memberId;
+  delete merged.track;
 
   registry[emailKey] = merged;
   localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry));
@@ -81,12 +81,11 @@ export function saveUserToRegistry(profile) {
 
 export function setActiveSession(profile) {
   const sessionProfile = {
-    name: profile.name || "Member",
-    email: profile.email,
+    name: profile.name || "",
+    email: profile.email || "",
     provider: profile.provider || "credentials",
-    track: profile.track || "Technical & Product",
+    domain: normalizeDomain(profile.domain),
     photoURL: profile.photoURL || "",
-    memberId: profile.memberId || generateMemberId(profile.email),
     joinedAt: profile.joinedAt || new Date().toISOString(),
   };
   localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(sessionProfile));
@@ -100,18 +99,19 @@ export function getActiveSession() {
   const user = safeParse(localStorage.getItem(ACTIVE_USER_KEY), null);
   if (!user) return null;
   return {
-    ...user,
-    name: user.name || "Member",
-    track: user.track || "Technical & Product",
+    name: user.name || "",
+    email: user.email || "",
     provider: user.provider || "credentials",
-    memberId: user.memberId || generateMemberId(user.email || user.name),
+    domain: normalizeDomain(user.domain || user.track),
+    photoURL: user.photoURL || "",
+    joinedAt: user.joinedAt || null,
   };
 }
 
-export function updateActiveUserTrack(newTrack) {
+export function updateActiveUserDomain(newDomain) {
   const current = getActiveSession();
   if (!current) return null;
-  const updated = { ...current, track: newTrack };
+  const updated = { ...current, domain: normalizeDomain(newDomain) };
   localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(updated));
   if (current.email) {
     saveUserToRegistry(updated);

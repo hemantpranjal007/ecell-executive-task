@@ -1,96 +1,75 @@
-import { useState } from "react";
 import {
   ArrowRightIcon,
   NetworkIcon,
   RocketIcon,
-  ShieldCheckIcon,
   SparkIcon,
 } from "./Icons";
 
-const METRICS = [
-  { value: "25+", label: "Student Ventures", detail: "Incubated on campus" },
-  { value: "₹12L+", label: "Prize & Grant Pool", detail: "Across annual tracks" },
-  { value: "40+", label: "Operators & Mentors", detail: "Bengaluru startup ecosystem" },
-  { value: "1,500+", label: "Active Builders", detail: "Engineers, designers & leads" },
+const OFFICIAL_STATS = [
+  { value: "4+", label: "Years", detail: "Re-established in 2021" },
+  { value: "20+", label: "Speakers", detail: "Founders & industry leaders" },
+  { value: "15+", label: "Events", detail: "Competitions, workshops & expos" },
+  { value: "3000+", label: "Footfall", detail: "Student & campus participation" },
 ];
 
-const PILLARS = [
+const FOUNDATION_CARDS = [
   {
     id: "01",
-    tag: "VENTURE INCUBATION",
-    title: "Zero-to-One Product Lab",
+    tag: "ABOUT E-CELL SMVIT",
+    title: "Campus Startup Launchpad",
     description:
-      "Transform raw technical concepts into validated MVPs through structured sprint reviews, user discovery frameworks, and architecture clinics.",
-    highlights: ["Weekly MVP code & design reviews", "Cloud & tooling credits guidance", "Pre-seed pitch deck teardown"],
+      "Re-established in 2021, E-Cell SMVIT has represented the institute on national stages including NEC by IIT Bombay (16th place) and IIT Madras, while organizing startup expos, competitions, and networking events on campus.",
     icon: RocketIcon,
   },
   {
     id: "02",
-    tag: "ECOSYSTEM ACCESS",
-    title: "Bengaluru Founder Network",
+    tag: "OUR MISSION",
+    title: "Self-Sustaining Founder Hub",
     description:
-      "Direct proximity to early-stage founders, angel operators, and alumni builders shipping production products from India's startup capital.",
-    highlights: ["Closed-door founder firesides", "1:1 operator office hours", "Internship & founding-engineer pipeline"],
+      "Building a vibrant campus ecosystem that connects SMVIT students with industry leaders, decodes real market needs, and provides hands-on mentorship to start building with confidence.",
     icon: NetworkIcon,
   },
   {
     id: "03",
-    tag: "FLAGSHIP ARENAS",
-    title: "E-Summit & Ventureathons",
+    tag: "OUR VISION",
+    title: "Innovation Labs & Ecosystem",
     description:
-      "High-stakes 36-hour build sprints, live VC pitch tanks, and case competitions engineered to test execution speed under real constraints.",
-    highlights: ["Live investor jury evaluations", "Cross-disciplinary team matchmaking", "Direct Demo Day showcase"],
+      "Nurturing student entrepreneurship through workshops, ideathons, hackathons, industry partnerships, and an alumni network extending opportunities beyond campus.",
     icon: SparkIcon,
   },
 ];
 
-const INITIATIVES = [
+const OFFICIAL_DOMAINS = [
   {
-    id: "pitch-tank",
-    category: "Flagship",
-    status: "APPLICATIONS OPEN",
-    statusTone: "emerald",
-    code: "TRK-01",
-    title: "Campus Pitch Tank '26",
-    schedule: "Cohort Screening • SMVIT Auditorium",
-    summary:
-      "Present a working prototype or validated problem statement to a panel of seed-stage operators and micro-VC analysts.",
-    deliverable: "6-min live pitch + 4-min Q&A",
+    code: "01",
+    name: "Corporate Relations",
+    focus: "Industry partnerships, sponsorships, speaker outreach, and founder relations.",
   },
   {
-    id: "mvp-sprint",
-    category: "Technical",
-    status: "WEEKEND COHORT",
-    statusTone: "purple",
-    code: "TRK-02",
-    title: "48-Hour Zero-to-MVP Build",
-    schedule: "Bi-weekly • Tech & Product Wing",
-    summary:
-      "Ship a functional full-stack or AI-native product over one weekend with technical executives reviewing deployment and UX.",
-    deliverable: "Deployed URL + GitHub repo",
+    code: "02",
+    name: "Operations",
+    focus: "On-ground execution, campus logistics, and cross-team event coordination.",
   },
   {
-    id: "fellowship",
-    category: "Incubation",
-    status: "SELECTIVE ENTRY",
-    statusTone: "amber",
-    code: "TRK-03",
-    title: "Executive & Founder Fellowship",
-    schedule: "12-Week Semester Track",
-    summary:
-      "Hands-on leadership program across Technical, Venture Strategy, Growth, and Operations verticals inside E-Cell SMVIT.",
-    deliverable: "Portfolio venture or cell initiative",
+    code: "03",
+    name: "Events & Marketing",
+    focus: "Ideathons, competitions, campus campaigns, and student community engagement.",
+  },
+  {
+    code: "04",
+    name: "Design & Media",
+    focus: "Brand identity, visual storytelling, event creatives, and digital media.",
+  },
+  {
+    code: "05",
+    name: "Tech",
+    focus: "Web platforms, member portals, digital infrastructure, and technical initiatives.",
   },
 ];
 
+const BACKED_STARTUPS = ["Raahe.co", "AERS", "ShareWallet", "Tvara"];
+
 export default function LandingPage({ isLoggedIn, onNavigate }) {
-  const [activeFilter, setActiveFilter] = useState("All");
-
-  const filteredInitiatives =
-    activeFilter === "All"
-      ? INITIATIVES
-      : INITIATIVES.filter((item) => item.category === activeFilter);
-
   const handlePrimaryAction = () => {
     onNavigate(isLoggedIn ? "dashboard" : "signup");
   };
@@ -103,18 +82,15 @@ export default function LandingPage({ isLoggedIn, onNavigate }) {
         <div className="hero-spotlight pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
 
         <div className="relative z-10 mx-auto max-w-6xl px-5 text-center sm:px-8">
-          {/* Status Badge */}
+          {/* Eyebrow */}
           <div className="animate-fade-up inline-flex items-center gap-2.5 rounded-full border border-purple-500/25 bg-purple-500/[0.08] px-4 py-1.5 backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-purple-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-purple-400" />
-            </span>
+            <span className="h-1.5 w-1.5 rounded-full bg-purple-400" />
             <span className="font-mono-code text-[11px] font-medium tracking-[0.18em] text-purple-200 uppercase">
-              Entrepreneurship • Innovation • Leadership
+              ENTREPRENEURSHIP • INNOVATION • LEADERSHIP
             </span>
           </div>
 
-          {/* Display Headline */}
+          {/* Headline */}
           <h1 className="animate-fade-up delay-100 mx-auto mt-7 max-w-4xl font-display text-5xl leading-[0.98] font-extrabold tracking-[-0.04em] text-white sm:text-7xl lg:text-[88px]">
             Build. <span className="text-gradient-accent">Innovate.</span>
             <br />
@@ -123,20 +99,22 @@ export default function LandingPage({ isLoggedIn, onNavigate }) {
 
           {/* Subtitle */}
           <p className="animate-fade-up delay-200 mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg sm:leading-8">
-            The official founder and executive portal of{" "}
-            <span className="font-medium text-zinc-200">E-Cell SMVIT Bengaluru</span>.
-            Empowering student builders to validate ideas, ship real products, and
-            scale high-conviction ventures.
+            Empowering students at{" "}
+            <span className="font-medium text-zinc-200">
+              SMVIT Bengaluru
+            </span>{" "}
+            to transform ideas into impactful ventures through mentorship,
+            competitions, and industry collaboration.
           </p>
 
-          {/* CTA Controls */}
+          {/* CTAs */}
           <div className="animate-fade-up delay-300 mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
             <button
               type="button"
               onClick={handlePrimaryAction}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-zinc-950 shadow-[0_12px_36px_rgba(255,255,255,0.16)] transition duration-200 hover:-translate-y-0.5 hover:bg-zinc-100 sm:w-auto"
             >
-              <span>{isLoggedIn ? "Open Member Portal" : "Get Started"}</span>
+              <span>{isLoggedIn ? "Open Dashboard" : "Get Started"}</span>
               <ArrowRightIcon className="h-4 w-4" />
             </button>
 
@@ -145,66 +123,62 @@ export default function LandingPage({ isLoggedIn, onNavigate }) {
               onClick={() => onNavigate(isLoggedIn ? "dashboard" : "login")}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-7 py-3.5 text-sm font-semibold text-zinc-200 backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-purple-400/45 hover:bg-purple-500/10 hover:text-white sm:w-auto"
             >
-              <span>{isLoggedIn ? "View Active Sprints" : "Member Sign In"}</span>
+              <span>{isLoggedIn ? "Member Profile" : "Login"}</span>
             </button>
           </div>
 
-          {/* Trust Micro-note */}
-          <div className="mt-6 flex items-center justify-center gap-2 text-xs text-zinc-500">
-            <ShieldCheckIcon className="h-4 w-4 text-purple-400" />
-            <span>Instant access via Google OAuth 2.0 or E-Cell Member Credentials</span>
-          </div>
-
-          {/* Metrics Strip */}
+          {/* Official E-Cell SMVIT Stats */}
           <div className="mt-16 grid grid-cols-2 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b0b11]/85 backdrop-blur-xl lg:grid-cols-4">
-            {METRICS.map((metric, idx) => (
+            {OFFICIAL_STATS.map((stat, idx) => (
               <div
-                key={metric.label}
+                key={stat.label}
                 className={`p-6 text-left transition hover:bg-white/[0.02] sm:p-7 ${
-                  idx !== 0 ? "border-white/[0.07] max-lg:odd:border-r lg:border-l" : "max-lg:border-r max-lg:border-white/[0.07]"
+                  idx !== 0
+                    ? "border-white/[0.07] max-lg:odd:border-r lg:border-l"
+                    : "max-lg:border-r max-lg:border-white/[0.07]"
                 } ${idx < 2 ? "max-lg:border-b max-lg:border-white/[0.07]" : ""}`}
               >
                 <div className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                  {metric.value}
+                  {stat.value}
                 </div>
-                <div className="mt-1.5 text-sm font-semibold text-zinc-200">
-                  {metric.label}
+                <div className="mt-1.5 text-sm font-semibold text-zinc-200 uppercase tracking-wide">
+                  {stat.label}
                 </div>
-                <div className="mt-0.5 text-xs text-zinc-500">{metric.detail}</div>
+                <div className="mt-0.5 text-xs text-zinc-500">{stat.detail}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ================= CORE PILLARS SECTION ================= */}
+      {/* ================= ABOUT, MISSION & VISION ================= */}
       <section
-        id="pillars"
+        id="about"
         className="scroll-mt-20 border-t border-white/[0.06] py-20 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <span className="font-mono-code text-xs font-semibold tracking-[0.2em] text-purple-400 uppercase">
-                01 // Core Architecture
+                Think • Create • Lead
               </span>
               <h2 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Built for builders, not spectators.
+                Where aspiration meets opportunity.
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-zinc-400">
-              Every initiative inside E-Cell SMVIT compresses the distance between a
-              dorm-room prototype and a market-tested venture.
+              More than a campus club — a student-driven launchpad fostering
+              innovation and entrepreneurial leadership at SMVIT.
             </p>
           </div>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
-            {PILLARS.map((pillar) => {
-              const IconComponent = pillar.icon;
+            {FOUNDATION_CARDS.map((item) => {
+              const IconComponent = item.icon;
               return (
                 <article
-                  key={pillar.id}
-                  className="card-surface group relative flex flex-col justify-between rounded-2xl p-7 sm:p-8"
+                  key={item.id}
+                  className="card-surface group flex flex-col justify-between rounded-2xl p-7 sm:p-8"
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -212,32 +186,20 @@ export default function LandingPage({ isLoggedIn, onNavigate }) {
                         <IconComponent className="h-5 w-5" />
                       </div>
                       <span className="font-mono-code text-xs text-zinc-600">
-                        {pillar.id}
+                        {item.id}
                       </span>
                     </div>
 
                     <div className="mt-6 font-mono-code text-[11px] font-medium tracking-[0.16em] text-purple-300/90 uppercase">
-                      {pillar.tag}
+                      {item.tag}
                     </div>
                     <h3 className="mt-2 font-display text-xl font-bold text-white">
-                      {pillar.title}
+                      {item.title}
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                      {pillar.description}
+                      {item.description}
                     </p>
                   </div>
-
-                  <ul className="mt-7 space-y-2.5 border-t border-white/[0.07] pt-5">
-                    {pillar.highlights.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-center gap-2.5 text-xs font-medium text-zinc-300"
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-purple-400" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </article>
               );
             })}
@@ -245,123 +207,86 @@ export default function LandingPage({ isLoggedIn, onNavigate }) {
         </div>
       </section>
 
-      {/* ================= PROGRAMS & PIPELINE SECTION ================= */}
+      {/* ================= OFFICIAL FUNCTIONAL DOMAINS ================= */}
       <section
-        id="programs"
+        id="domains"
         className="scroll-mt-20 border-t border-white/[0.06] bg-[#08080d]/60 py-20 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <span className="font-mono-code text-xs font-semibold tracking-[0.2em] text-purple-400 uppercase">
-                02 // Active Tracks
+                Functional Teams
               </span>
               <h2 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Upcoming Sprints &amp; Cohorts
+                Five Core Wings of E-Cell SMVIT
               </h2>
             </div>
-
-            {/* Filter Pills */}
-            <div className="inline-flex flex-wrap gap-1.5 rounded-xl border border-white/[0.08] bg-[#0c0c13] p-1">
-              {["All", "Flagship", "Technical", "Incubation"].map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setActiveFilter(tab)}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                    activeFilter === tab
-                      ? "bg-white text-zinc-950 shadow-sm"
-                      : "text-zinc-400 hover:text-white"
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
+            <p className="max-w-md text-sm leading-relaxed text-zinc-400">
+              Specialized student teams driving operations, partnerships, events,
+              media, and technology across the cell.
+            </p>
           </div>
 
-          <div className="mt-10 grid gap-5 lg:grid-cols-3">
-            {filteredInitiatives.map((track) => {
-              const badgeClass =
-                track.statusTone === "emerald"
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : track.statusTone === "amber"
-                    ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                    : "border-purple-500/30 bg-purple-500/10 text-purple-300";
-
-              return (
-                <div
-                  key={track.id}
-                  className="card-surface flex flex-col justify-between rounded-2xl p-7"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-code text-xs text-zinc-500">
-                        {track.code} • {track.category.toUpperCase()}
-                      </span>
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 font-mono-code text-[10px] font-semibold tracking-wider ${badgeClass}`}
-                      >
-                        {track.status}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 font-display text-xl font-bold text-white">
-                      {track.title}
-                    </h3>
-                    <p className="mt-1 text-xs font-medium text-purple-300/80">
-                      {track.schedule}
-                    </p>
-                    <p className="mt-3.5 text-sm leading-relaxed text-zinc-400">
-                      {track.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-7 border-t border-white/[0.07] pt-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <div className="font-mono-code text-[10px] tracking-wider text-zinc-500 uppercase">
-                          Output
-                        </div>
-                        <div className="text-xs font-medium text-zinc-300">
-                          {track.deliverable}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handlePrimaryAction}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:border-purple-400/50 hover:bg-purple-500/15"
-                      >
-                        <span>{isLoggedIn ? "RSVP in Portal" : "Apply"}</span>
-                        <ArrowRightIcon className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            {OFFICIAL_DOMAINS.map((domain) => (
+              <div
+                key={domain.code}
+                className="card-surface flex flex-col justify-between rounded-2xl p-6"
+              >
+                <div>
+                  <span className="font-mono-code text-xs text-purple-400">
+                    {domain.code}
+                  </span>
+                  <h3 className="mt-3 font-display text-lg font-bold text-white">
+                    {domain.name}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                    {domain.focus}
+                  </p>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ================= ECOSYSTEM CTA BANNER ================= */}
+      {/* ================= STARTUPS BACKED & PORTAL CTA ================= */}
       <section
-        id="ecosystem"
+        id="ventures"
         className="scroll-mt-20 border-t border-white/[0.06] py-20 sm:py-24"
       >
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
+          {/* Backed Startups Strip */}
+          <div className="mb-14 text-center">
+            <span className="font-mono-code text-xs font-semibold tracking-[0.2em] text-zinc-400 uppercase">
+              Startups Backed By E-Cell SMVIT
+            </span>
+            <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+              {BACKED_STARTUPS.map((startup) => (
+                <div
+                  key={startup}
+                  className="rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-4 font-display text-base font-bold tracking-tight text-zinc-200 transition hover:border-purple-500/35 hover:text-white"
+                >
+                  {startup}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Portal CTA */}
           <div className="relative overflow-hidden rounded-3xl border border-purple-500/25 bg-gradient-to-b from-[#131122] to-[#0a0a10] px-6 py-14 text-center shadow-[0_30px_90px_-30px_rgba(168,85,247,0.3)] sm:px-14 sm:py-16">
             <div className="pointer-events-none absolute -top-28 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full bg-purple-600/20 blur-3xl" />
 
             <span className="relative font-mono-code text-xs font-semibold tracking-[0.2em] text-purple-300 uppercase">
-              03 // Member Access
+              Member Portal
             </span>
             <h2 className="relative mx-auto mt-3 max-w-2xl font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Ready to step inside the E-Cell SMVIT ecosystem?
+              Connect with E-Cell SMVIT.
             </h2>
             <p className="relative mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-              Authenticate once to claim your digital member pass, RSVP for active
-              technical sprints, and submit venture concepts for executive review.
+              Sign in with Google or create an account to access the member
+              portal, select your domain preference, and reach out to the team.
             </p>
 
             <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -370,9 +295,7 @@ export default function LandingPage({ isLoggedIn, onNavigate }) {
                 onClick={handlePrimaryAction}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-zinc-950 transition hover:-translate-y-0.5 hover:bg-zinc-100 sm:w-auto"
               >
-                <span>
-                  {isLoggedIn ? "Launch Member Dashboard" : "Create Member Account"}
-                </span>
+                <span>{isLoggedIn ? "Go to Dashboard" : "Create Account"}</span>
                 <ArrowRightIcon className="h-4 w-4" />
               </button>
               {!isLoggedIn && (
@@ -381,7 +304,7 @@ export default function LandingPage({ isLoggedIn, onNavigate }) {
                   onClick={() => onNavigate("login")}
                   className="inline-flex w-full items-center justify-center rounded-full border border-white/15 px-7 py-3.5 text-sm font-semibold text-zinc-200 transition hover:border-white/30 hover:text-white sm:w-auto"
                 >
-                  Existing Member Sign In
+                  Login
                 </button>
               )}
             </div>
